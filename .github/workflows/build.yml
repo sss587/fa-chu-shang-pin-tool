@@ -1,0 +1,42 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy openpyxl pyinstaller
+
+      - name: Build EXE
+        run: |
+          pyinstaller -F -w -n "发出商品分析工具" `
+            --hidden-import=openpyxl `
+            --hidden-import=pandas `
+            --hidden-import=numpy `
+            --collect-submodules=openpyxl `
+            --clean `
+            main.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: fa-chu-shang-pin-exe
+          path: dist/*.exe
+          retention-days: 30
